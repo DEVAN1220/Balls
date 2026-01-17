@@ -5,20 +5,32 @@
 const int screenWidth = 400;
 const int screenHeight = 400;
 
+enum { maxBallCount = 10 };
+
 typedef struct {
   Vector2 position;
   Vector2 velocity;
   float radius;
-} ball;
+} Ball;
 
-void draw_ball(ball *b) { DrawCircleV(b->position, b->radius, ORANGE); }
-void apply_gravity(ball *b, float deltaTime) {
+int ballCount = 0;
+Ball list[maxBallCount];
+
+void add_ball(Ball b) {
+  if (ballCount < maxBallCount) {
+    list[ballCount] = b;
+    ballCount++;
+  }
+}
+
+void draw_ball(Ball *b) { DrawCircleV(b->position, b->radius, ORANGE); }
+void apply_gravity(Ball *b, float deltaTime) {
   Vector2 gravity = {.x = 1, .y = 5};
   b->velocity = Vector2Add(b->velocity, gravity);
   b->position = Vector2Add(b->position, Vector2Scale(b->velocity, deltaTime));
 }
 
-void check_boundary(ball *b) {
+void check_boundary(Ball *b) {
   if (b->position.x < b->radius) {
     //    Vector2 displacement = Vector2Subtract((Vector2) {.x = 0, }, Vector2
     //    v2)
@@ -38,10 +50,15 @@ void check_boundary(ball *b) {
 }
 
 int main(void) {
+
   InitWindow(screenWidth, screenHeight, "Balls");
   SetTargetFPS(120); // Set our game to run at 60 frames-per-second
-  ball b = {.position = {.x = 200, .y = 200}, .radius = 10.f};
-  b.velocity.x = 10;
+  Ball b1 = {.position = {.x = 200, .y = 200}, .radius = 10.f};
+  b1.velocity.x = 10;
+
+  add_ball(b1);
+  b1.radius += 10;
+  add_ball(b1);
 
   int fps = 0;
   float deltaTime = 0;
@@ -58,9 +75,14 @@ int main(void) {
       deltaTime = 1.0f / 60;
     }
 
-    apply_gravity(&b, deltaTime);
-    check_boundary(&b);
-    draw_ball(&b);
+    for (int i = 0; i < ballCount; i++) {
+      Ball *b = &list[i];
+
+      apply_gravity(b, deltaTime);
+      check_boundary(b);
+      draw_ball(b);
+    }
+
     //    printf("fps: %f\n", 1.0f / GetFPS());
     //   printf("b.y: %f\n", b.position.y);
     //  printf("b.velocity: %f\n", b.velocity.y);
