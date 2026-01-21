@@ -23,7 +23,12 @@ void add_ball(Ball b) {
   }
 }
 
-void draw_ball(Ball *b) { DrawCircleV(b->position, b->radius, ORANGE); }
+void draw_ball(Ball *list) {
+  for (int i = 0; i < ballCount; i++) {
+    Ball *b = &list[i];
+    DrawCircleV(b->position, b->radius, ORANGE);
+  }
+}
 void apply_gravity(Ball *b, float deltaTime) {
   Vector2 gravity = {.x = 1, .y = 5};
   b->velocity = Vector2Add(b->velocity, gravity);
@@ -49,6 +54,41 @@ void check_boundary(Ball *b) {
   }
 }
 
+void apply_collision(Ball *list) {
+  // loop through list -> check
+
+  for (int i = 0; i < ballCount; ++i) {
+    for (int j = i + 1; j < ballCount; ++j) {
+      Ball *b1 = &list[i];
+      Ball *b2 = &list[j];
+
+      Vector2 impactVector = Vector2Subtract(b2->position, b1->position);
+      float d = Vector2Length(impactVector);
+
+      if (d < b1->radius + b2->radius) {
+        // === Position Correction ===
+        float overlap = (b1->radius + b2->radius) - d;
+        Vector2 dir = Vector2Normalize(impactVector);
+        b1->position =
+            Vector2Subtract(b1->position, Vector2Scale(dir, overlap * 0.5));
+        b2->position =
+            Vector2Add(b2->position, Vector2Scale(dir, overlap * 0.5));
+
+        // === Velocity Update (Elastic Collision) ===
+        Vector2 n = dir;
+        float v1n = Vector2DotProduct(b1->velocity, n);
+        float v2n = Vector2DotProduct(b2->velocity, n);
+
+        // Equal mass collision
+        float impulse = 2 * (v1n - v2n) / 2.0f;
+
+        b1->velocity = Vector2Subtract(b1->velocity, Vector2Scale(n, impulse));
+        b2->velocity = Vector2Add(b2->velocity, Vector2Scale(n, impulse));
+      }
+    }
+  }
+}
+
 int main(void) {
 
   InitWindow(screenWidth, screenHeight, "Balls");
@@ -57,7 +97,7 @@ int main(void) {
   b1.velocity.x = 10;
 
   add_ball(b1);
-  b1.radius += 10;
+  b1.position.x += 50;
   add_ball(b1);
 
   int fps = 0;
@@ -75,13 +115,16 @@ int main(void) {
       deltaTime = 1.0f / 60;
     }
 
+    apply_collision(list);
+
     for (int i = 0; i < ballCount; i++) {
       Ball *b = &list[i];
 
       apply_gravity(b, deltaTime);
       check_boundary(b);
-      draw_ball(b);
     }
+
+    draw_ball(list);
 
     //    printf("fps: %f\n", 1.0f / GetFPS());
     //   printf("b.y: %f\n", b.position.y);
