@@ -2,10 +2,10 @@
 #include "raymath.h"
 #include <stdio.h>
 
-const int screenWidth = 400;
-const int screenHeight = 400;
+const int screenWidth = 1000;
+const int screenHeight = 1000;
 
-enum { maxBallCount = 10 };
+enum { maxBallCount = 1000 };
 
 typedef struct {
   Vector2 position;
@@ -26,11 +26,12 @@ void add_ball(Ball b) {
 void draw_ball(Ball *list) {
   for (int i = 0; i < ballCount; i++) {
     Ball *b = &list[i];
-    DrawCircleV(b->position, b->radius, ORANGE);
+    Color c = {.r = 100, .g = 100, .b = 100, .a = 255};
+    DrawCircleV(b->position, b->radius, c);
   }
 }
 void apply_gravity(Ball *b, float deltaTime) {
-  Vector2 gravity = {.x = 1, .y = 5};
+  Vector2 gravity = {.x = 0, .y = 5};
   b->velocity = Vector2Add(b->velocity, gravity);
   b->position = Vector2Add(b->position, Vector2Scale(b->velocity, deltaTime));
 }
@@ -89,17 +90,25 @@ void apply_collision(Ball *list) {
   }
 }
 
-int main(void) {
+void sort_list() {}
 
+int main(void) {
   InitWindow(screenWidth, screenHeight, "Balls");
   SetTargetFPS(120); // Set our game to run at 60 frames-per-second
-  Ball b1 = {.position = {.x = 200, .y = 200}, .radius = 10.f};
-  b1.velocity.x = 10;
+  Ball b1 = {.position = {.x = 200, .y = 200}, .radius = 5.f};
+  b1.velocity.x = 1;
 
   add_ball(b1);
-  b1.position.x += 50;
+  b1.position.x += 6;
+  b1.position.y += 1;
   add_ball(b1);
 
+  for (int i = 0; i < 1000; ++i) {
+
+    b1.position.x += 6;
+    b1.position.y += 1;
+    add_ball(b1);
+  }
   int fps = 0;
   float deltaTime = 0;
 
