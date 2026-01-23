@@ -86,12 +86,25 @@ void check_collision(Ball *list) {
   // this function was written using AI.
 
   for (int i = 0; i < ballCount; ++i) {
+    int j = i + 1;
 
     Ball *b1 = &list[i];
-    for (int j = i + 1; j < ballCount; ++j) {
-      Ball *b2 = &list[j];
 
-      apply_collision(b1, b2);
+    float right = b1->position.x + b1->radius;
+    float up = b1->position.y + b1->radius;
+
+    float down = b1->position.y - b1->radius;
+    while (j < ballCount) {
+      Ball *b2 = &list[j];
+      if (b2->position.x - b2->radius > right) {
+        break;
+      } else if (b2->position.y - b2->radius > down &&
+                 b2->position.y + b2->radius > up) {
+
+        apply_collision(b1, b2);
+      }
+
+      j++;
     }
   }
 }
@@ -109,7 +122,8 @@ void sort_list_x(Ball *list) {
 
 int main(void) {
   InitWindow(screenWidth, screenHeight, "Balls");
-  SetTargetFPS(120); // Set our game to run at 60 frames-per-second
+  SetTargetFPS(120);
+
   Ball b1 = {.position = {.x = 200, .y = 200}, .radius = 5.f};
   b1.velocity.x = 1;
 
@@ -133,6 +147,7 @@ int main(void) {
 
     ClearBackground(BLACK);
     fps = GetFPS();
+    DrawFPS(10, 10);
 
     deltaTime = 1.0f / fps;
     if (deltaTime > 1000) {
